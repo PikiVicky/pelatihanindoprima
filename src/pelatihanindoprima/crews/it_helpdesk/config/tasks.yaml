@@ -1,0 +1,95 @@
+classification_task:
+  description: >
+    Analyze the IT support ticket with the following details:
+    - Ticket description: {tiket}
+    - Reported by department: {dept}
+
+    Classify the ticket by determining:
+    - Category: (Hardware / Software / Network / Security / Account & Access)
+    - Priority: (Low / Medium / High / Critical)
+    - Affected system or component (e.g., VPN, Laptop, Email, Active Directory)
+    - Estimated complexity: (Simple / Moderate / Complex)
+    - Recommended handling team: (L1 Support / L2 Support / L3 / Security Team / Vendor)
+
+    Base your classification on the description provided and standard
+    IT helpdesk categorization practices.
+
+    IMPORTANT: Write your entire response in Bahasa Indonesia.
+  expected_output: >
+    Laporan klasifikasi tiket dalam format markdown menggunakan Bahasa Indonesia, berisi:
+    - Kategori Tiket
+    - Tingkat Prioritas beserta alasannya
+    - Sistem yang Terdampak
+    - Tingkat Kompleksitas
+    - Tim yang Direkomendasikan
+  agent: ticket_classifier
+
+research_task:
+  description: >
+    Based on the classification result, research the best solution
+    for the IT issue described as: {tiket}
+    from department: {dept}
+
+    Provide:
+    - Root cause analysis (what likely caused this issue)
+    - Step-by-step troubleshooting steps (ordered from simplest to most complex)
+    - Alternative solutions if the primary fix does not work
+    - Estimated resolution time
+    - Any tools or access required to resolve the issue
+
+    IMPORTANT: Write your entire response in Bahasa Indonesia.
+  expected_output: >
+    Dokumen solusi teknis dalam format markdown menggunakan Bahasa Indonesia, berisi:
+    - Analisis Akar Masalah
+    - Langkah-langkah Troubleshooting (daftar bernomor)
+    - Solusi Alternatif
+    - Estimasi Waktu Penyelesaian
+    - Tools atau Akses yang Dibutuhkan
+  agent: solution_researcher
+
+response_writing_task:
+  description: >
+    Using the classification and solution provided by previous agents,
+    write a professional helpdesk response email for the ticket about:
+    {tiket} submitted by a user from {dept}.
+
+    The response must:
+    - Open with empathy and acknowledgment of the issue
+    - Clearly explain what the issue is in simple terms
+    - Provide the troubleshooting steps in a user-friendly numbered format
+    - Set expectation on resolution time
+    - Invite the user to reply if the issue persists
+    - Close professionally
+    - Avoid overly technical jargon
+
+    IMPORTANT: Write your entire response in Bahasa Indonesia.
+  expected_output: >
+    Email respons helpdesk yang lengkap dalam format markdown menggunakan Bahasa Indonesia,
+    siap dikirimkan kepada pengguna. Ramah, jelas, dan profesional.
+  agent: response_writer
+
+escalation_task:
+  description: >
+    Review all outputs from the classifier, researcher, and response writer
+    for the ticket: {tiket} from department: {dept}.
+
+    Determine:
+    - Whether this ticket requires escalation beyond L1 support
+    - If yes: which team it should be escalated to and why
+    - Provide a full escalation report including all context, classification,
+      attempted or recommended solutions, and urgency level
+    - If no escalation needed: confirm the ticket can be resolved at L1
+      and provide a brief closure summary
+
+    Base your judgment on the complexity, priority, and nature of the issue.
+
+    IMPORTANT: Write your entire response in Bahasa Indonesia.
+  expected_output: >
+    Laporan keputusan eskalasi dalam format markdown menggunakan Bahasa Indonesia, berisi:
+    - Keputusan Eskalasi: (Ya / Tidak)
+    - Tim Tujuan (jika dieskalasi)
+    - Alasan Eskalasi atau Penutupan Tiket
+    - Ringkasan Konteks Lengkap untuk tim penerima
+    - Rekomendasi Tindakan Selanjutnya
+  agent: escalation_advisor
+  output_file: output/hasil_helpdesk.md
