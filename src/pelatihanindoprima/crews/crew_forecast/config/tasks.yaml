@@ -1,0 +1,14 @@
+task_forecast:
+  description: >
+    Call the 'Tool prediksi' with this exact file path: {file}
+    
+    IMPORTANT: Pass ONLY the file path string to the tool.
+    After receiving the result, STOP and return final answer immediately.
+    Do NOT call the tool again.
+    
+    Summarize the prediction result including trend direction,
+    first and last prediction values.
+  expected_output: >
+    Summary of time series prediction including trend, 
+    prediksi_awal, and prediksi_akhir.
+  agent: agent_forecast

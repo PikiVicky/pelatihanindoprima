@@ -6,6 +6,20 @@ from pydantic import BaseModel
 import tasks.celery_task as celeryTask
 from  tasks.celery_app import celery_app
 from celery.result import AsyncResult
+from typing import Any
+
+TEXT_FOLDER = "files_text"
+EXCEL_FOLDER = "files_excel"
+
+os.makedirs(TEXT_FOLDER, exist_ok=True)
+os.makedirs(EXCEL_FOLDER, exist_ok=True)
+
+ALLOWED_TYPES = {
+    "text/plain": ".txt",
+    "application/json": ".json",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
+    "application/vnd.ms-excel": ".xls",
+}
 
 class ResearchInput(BaseModel):
     topic: str
@@ -13,8 +27,9 @@ class ResearchInput(BaseModel):
 class TaskStatus(BaseModel):
     task_id: str
     status: str
-    result: str | None
-    error: str | None
+    # result: dict | str | None = None
+    result: Any = None
+    error: str | None = None
 
 class HeldpdeskInput(BaseModel):
     tiket: str
@@ -22,6 +37,7 @@ class HeldpdeskInput(BaseModel):
 
 app = FastAPI()
 
+# Day 1
 @app.post("/tes")
 async def tes():
     return {"message": "hello world"}
@@ -72,3 +88,67 @@ async def get_status(task_id:str):
         response["error"] = str(task_result.info)
     
     return response
+
+# Day 2
+@app.post("/txt-analyzer")
+async def txt_analyzer(file: UploadFile = File(...)):
+    # if file.content_type != "text/plain":
+    #     raise HTTPException(status_code=400, detail="File must be TXT")
+    if file.content_type not in ALLOWED_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"File type not allowed. Allowed types: txt, json, xlsx, xls"
+        )
+    
+    file_extension = os.path.splitext(file.filename)[1] or ".txt"
+    unique_name = f"{uuid.uuid4().hex}{file_extension}"
+    file_loc = os.path.join(TEXT_FOLDER, unique_name)
+
+    content = await file.read()
+    with open(file_loc, "wb") as f:
+        f.write(content)
+
+    task = celeryTask.file_txt_analyzer.delay(file_loc)
+
+    return {"file_loc": file_loc, "task_id": task.id}
+
+@app.post("/deteksi-anomali")
+async def deteksi_anomali(file: UploadFile = File(...)):
+    # if file.content_type != "text/plain":
+    #     raise HTTPException(status_code=400, detail="File must be TXT")
+    if file.content_type not in ALLOWED_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"File type not allowed. Allowed types: txt, json, xlsx, xls"
+        )
+    
+    file_extension = os.path.splitext(file.filename)[1] or ".xlsx"
+    unique_name = f"{uuid.uuid4().hex}{file_extension}"
+    file_loc = os.path.join(EXCEL_FOLDER, unique_name)
+
+    content = await file.read()
+    with open(file_loc, "wb") as f:
+        f.write(content)
+
+    task = celeryTask.deteksi_anomali_excel.delay(file_loc)
+
+    return {"file_loc": file_loc, "task_id": task.id}
+
+@app.post("/prediksi")
+async def prediksi(file: UploadFile = File(...)):
+    if file.content_type not in ALLOWED_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail="File type not allowed. Allowed types: xlsx, xls"
+        )
+
+    file_extension = os.path.splitext(file.filename)[1] or ".xlsx"
+    unique_name = f"{uuid.uuid4().hex}{file_extension}"
+    file_loc = os.path.join(EXCEL_FOLDER, unique_name)
+
+    content = await file.read()
+    with open(file_loc, "wb") as f:
+        f.write(content)
+
+    task = celeryTask.prediksi.delay(file_loc)
+    return {"file_loc": file_loc, "task_id": task.id}

@@ -1,0 +1,15 @@
+task_file_analyzer:
+  description: >
+    Conduct a thorough extraction and analysis of the provided file.
+    File Name: {file}
+
+    Content:
+    {content}
+
+    Read the entire content carefully, identify key information, main themes, 
+    important data points. 
+    Summarize findings in a clear and structured manner.
+  expected_output: >
+    5 item JSON of insightful about that report analyzed document
+  agent: agent_file_analyzer
+  output_file: output/file_analyzer.md
