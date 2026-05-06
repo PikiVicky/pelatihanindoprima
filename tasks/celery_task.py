@@ -5,6 +5,7 @@ from src.pelatihanindoprima.crews.file_analyzer.file_analyzer import FileAnalyze
 from src.pelatihanindoprima.crews.crew_anomali.crew_anomali import CrewAnomali
 from src.pelatihanindoprima.crews.crew_forecast.crew_forecast import CrewForecast
 from src.pelatihanindoprima.tools.tool_forecast import Tool_prophet
+from src.pelatihanindoprima.crews.crew_deteksi_helmet.crew_deteksi_helmet import CrewDeteksiHelmet
 import logging
 import traceback
 import os 
@@ -103,4 +104,14 @@ def prediksi(self, file: str):
     except Exception as e:
         logger.error(f"Task failed with error: {e}\n{traceback.format_exc()}")
         raise
+        
+@celery_app.task(bind=True, name="deteksi-helmet")
+def deteksi_helmet(self, image: str):
+    self.update_state(state='RUNNING', meta={'current': f'start job for {image}'})
+    try:
+        result = CrewDeteksiHelmet().crew().kickoff(inputs={"image": image})
 
+        return str(result)
+    except Exception as e:
+        logger.error(f"Task failed with error: {e}\n{traceback.format_exc()}")
+        raise

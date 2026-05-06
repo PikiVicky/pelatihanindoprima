@@ -10,9 +10,11 @@ from typing import Any
 
 TEXT_FOLDER = "files_text"
 EXCEL_FOLDER = "files_excel"
+IMAGE_FOLDER = "files_image"
 
 os.makedirs(TEXT_FOLDER, exist_ok=True)
 os.makedirs(EXCEL_FOLDER, exist_ok=True)
+os.makedirs(IMAGE_FOLDER, exist_ok=True)
 
 ALLOWED_TYPES = {
     "text/plain": ".txt",
@@ -151,4 +153,21 @@ async def prediksi(file: UploadFile = File(...)):
         f.write(content)
 
     task = celeryTask.prediksi.delay(file_loc)
+    return {"file_loc": file_loc, "task_id": task.id}
+    
+@app.post("/deteksi-helmet")
+async def deteksi_helmet(image: UploadFile = File(...)):
+    if image.content_type != "image/jpeg":
+        raise HTTPException(status_code=400, detail="File must be JPG")
+    
+    file_extension = os.path.splitext(image.filename)[1] or ".jpg"
+    unique_name = f"{uuid.uuid4().hex}{file_extension}"
+    file_loc = os.path.join(IMAGE_FOLDER, unique_name)
+
+    content = await image.read()
+    with open(file_loc, "wb") as f:
+        f.write(content)
+
+    task = celeryTask.deteksi_helmet.delay(file_loc)
+
     return {"file_loc": file_loc, "task_id": task.id}

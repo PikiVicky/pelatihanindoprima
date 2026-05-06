@@ -1,0 +1,17 @@
+task_helmet_detection:
+  description: >
+    Your task is to detect object and pass the result in structured JSON format from 'Tool helmet detection'
+    using {image} as input
+  expected_output: >
+    Just show raw result
+  agent: agent_helmet_detection
+
+task_helmet_analyzer:
+  description: >
+    You MUST call the 'tool save to db' tool. Do not answer without calling the tool first.
+    Use the head, helmet, and person values from the previous task result.
+  expected_output: >
+    The tool must be called and return "stored to db" or "report that everybody is safe"
+  agent: agent_helmet_analyzer
+  context:
+    - task_helmet_detection
